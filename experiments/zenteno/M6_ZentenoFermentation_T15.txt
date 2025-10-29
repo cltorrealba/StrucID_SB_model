@@ -1,0 +1,65 @@
+Algebraic Rules!
+mu = mu0*exp(59453*(T-300)/(300*8.314*T))*N/(N+Kn0*exp(46055*(T-293.15)/(293.15*8.314*T))+1e-9)
+betaG = betaG0*exp(11000*(T-296.15)/(296.15*8.314*T))*G/(G+Kg0*exp(46055*(T-293.15)/(293.15*8.314*T))+1e-9)*(Kie0*exp(46055*(T-293.15)/(293.15*8.314*T)))/(E+Kie0*exp(46055*(T-293.15)/(293.15*8.314*T))+1e-9)
+betaF = betaF0*exp(11000*(T-296.15)/(296.15*8.314*T))*F/(F+Kf0*exp(46055*(T-293.15)/(293.15*8.314*T))+1e-9)*(Kig0*exp(46055*(T-293.15)/(293.15*8.314*T)))/(G+Kig0*exp(46055*(T-293.15)/(293.15*8.314*T))+1e-9)*(Kie0*exp(46055*(T-293.15)/(293.15*8.314*T)))/(E+Kie0*exp(46055*(T-293.15)/(293.15*8.314*T))+1e-9)
+mrate = 0.01*exp(37681*(T-293.30)/(293.30*8.314*T))
+phiG = G/(G+F+1e-9)
+phiF = F/(G+F+1e-9)
+Kd = Kd0*exp(0.0415*E+130000*(T-305.65)/(305.65*8.314*T))*(T>=(-0.0001*E^3+0.0049*E^2-0.1279*E+315.89))
+
+ODEs (define the individual ODE equations - 1 per line)!
+dX/dt = (mu-Kd)*X
+dN/dt = -(mu/Yxn)*X+Nadd
+dG/dt = -((mu/Yxg)+(betaG/Yeg)+mrate*phiG)*X
+dF/dt = -((mu/Yxf)+(betaF/Yef)+mrate*phiF)*X
+dE/dt = (betaG+betaF)*X
+
+Input variables!
+T = 288.15
+Nadd = (t>=36)*(t<37)*0.1
+
+Measured Outputs (define the measured sensors - 1 per line)!
+y1 = X
+y2 = N
+y3 = G
+y4 = F
+y5 = E
+
+Parameter names and values (define all the system parameters - 1 per line, OPTIONAL - define known paramter values)!
+mu0 = 
+betaG0 = 
+betaF0 = 
+Kn0 = 
+Kg0 = 
+Kf0 = 
+Kig0 = 
+Kie0 = 
+Kd0 = 
+Yxn = 
+Yxg = 
+Yxf = 
+Yeg = 
+Yef = 
+
+State names and initial values (define all the model state names - 1 per line, OPTIONAL - define known initial values)!
+X = 0.5
+N = 0.14
+G = 110
+F = 110
+E = 0
+
+Analyse (list the unknown parameter and initial conditions which should be included into the strucutral identifiability analysis)!
+mu0
+betaG0
+betaF0
+Kn0
+Kg0
+Kf0
+Kig0
+Kie0
+Kd0
+Yxn
+Yxg
+Yxf
+Yeg
+Yef

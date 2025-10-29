@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--mc-jobs", type=int, default=1, help="Parallel workers for MC (threads)")
     ap.add_argument("--save", action="store_true", help="Save plots to files (PNG and SVG)")
     ap.add_argument("--out", type=str, default=None, help="Output filename base for saved plots")
+    ap.add_argument("--rank-sens", action="store_true", help="Print sensitivity ranking: column norms and top entries of v_max (largest singular value)")
+    ap.add_argument("--top-k", type=int, default=10, help="How many top entries to print when ranking sensitivities (default 10)")
     args = ap.parse_args()
 
     model_path = Path(args.model)
@@ -64,6 +66,8 @@ def main():
     print("Inputs (nu):", model.nu)
     print("Outputs (ny):", model.ny)
     print("Algebraics (nv):", model.nv)
+    var_aug_all = model.parNames + model.stateNames
+    print("Analyzed unknowns:", [var_aug_all[i] for i in model.UnknownVarIndex])
     print("x0:", x0)
     print("u(0):", u0)
     print("v(x0):", v0)
@@ -90,6 +94,32 @@ def main():
             names = [var_aug[model.UnknownVarIndex[i]] for i in idx] if idx else []
             print("  Correlated (indices in analyzed set):", idx)
             print("  Correlated (names):", names)
+
+        # Sensitivity ranking (optional)
+        if args.rank_sens:
+            try:
+                labels = [ (model.parNames + model.stateNames)[i] for i in model.UnknownVarIndex ]
+                J = res.get("dydth")
+                if J is None:
+                    print("[warn] No sensitivity matrix available for ranking.")
+                else:
+                    col_norms = np.linalg.norm(J, axis=0)
+                    order_cols = np.argsort(-col_norms)
+                    k = min(args.top_k, len(labels))
+                    print("Top", k, "by column ||dydθ||_2:")
+                    for r in range(k):
+                        j = int(order_cols[r])
+                        print(f"  {r+1:2d}. {labels[j]}\t||col||={col_norms[j]:.3e}")
+                V = res.get("V")
+                if V is not None and V.size:
+                    vmax = V[:, 0]
+                    order_v = np.argsort(-np.abs(vmax))
+                    print("Top", k, "entries of v_max (|component|):")
+                    for r in range(k):
+                        j = int(order_v[r])
+                        print(f"  {r+1:2d}. {labels[j]}\t|v|={abs(vmax[j]):.3e}\tv={vmax[j]:.3e}")
+            except Exception as e:
+                print("[warn] Sensitivity ranking failed:", e)
     except Exception as e:
         print("[warn] Identifiability analysis failed:", e)
 
