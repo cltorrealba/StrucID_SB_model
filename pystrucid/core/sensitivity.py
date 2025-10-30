@@ -83,6 +83,10 @@ def integrate_forward_sensitivities(model,
                                     t_eval: Optional[np.ndarray] = None,
                                     rtol: float = 1e-8,
                                     atol: float = 1e-10,
+                                    atol_state: Optional[float] = None,
+                                    atol_sens: Optional[float] = None,
+                                    method: Optional[str] = None,
+                                    max_step: Optional[float] = None,
                                     use_jax: bool = False):
     """Integrate forward sensitivities over [0, Tf].
 
@@ -114,7 +118,22 @@ def integrate_forward_sensitivities(model,
         Nt = max(30, nth + 1)
         t_eval = np.linspace(0.0, Tf, Nt)
 
-    sol = solve_ivp(rhs, (0.0, Tf), X0_aug, t_eval=t_eval, rtol=rtol, atol=atol)
+    # Build scalar or vector absolute tolerance
+    if atol_state is not None or atol_sens is not None:
+        a_state = float(atol_state if atol_state is not None else atol)
+        a_sens = float(atol_sens if atol_sens is not None else atol)
+        atol_vec = np.concatenate([
+            np.full((nx,), a_state, dtype=float),
+            np.full((nx * nth,), a_sens, dtype=float),
+        ])
+        solve_kwargs = {"rtol": rtol, "atol": atol_vec}
+    else:
+        solve_kwargs = {"rtol": rtol, "atol": atol}
+    if method is not None:
+        solve_kwargs["method"] = method
+    if max_step is not None:
+        solve_kwargs["max_step"] = max_step
+    sol = solve_ivp(rhs, (0.0, Tf), X0_aug, t_eval=t_eval, **solve_kwargs)
     if not sol.success:
         raise RuntimeError(f"Integration failed: {sol.message}")
 

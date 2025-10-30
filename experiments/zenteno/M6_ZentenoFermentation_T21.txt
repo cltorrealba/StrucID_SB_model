@@ -16,7 +16,11 @@ dE/dt = (betaG+betaF)*X
 
 Input variables!
 T = 294.15
-Nadd = (t>=36)*(t<37)*0.1
+% Smooth sigmoid pulse for nutrient addition; tau controls edge smoothness
+% Original rectangle: (t>=36)*(t<37)*0.1
+% Nadd(t) = 0.1 * (sig((t-36)/tau) - sig((t-37)/tau)), sig(x)=1/(1+exp(-x))
+% tau=0.1 hours
+Nadd = 0.1*(1/(1+exp(-(t-36)/0.1)) - 1/(1+exp(-(t-37)/0.1)))
 
 Measured Outputs (define the measured sensors - 1 per line)!
 y1 = X
@@ -26,20 +30,20 @@ y4 = F
 y5 = E
 
 Parameter names and values (define all the system parameters - 1 per line, OPTIONAL - define known paramter values)!
-mu0 = 
-betaG0 = 
-betaF0 = 
-Kn0 = 
-Kg0 = 
-Kf0 = 
-Kig0 = 
-Kie0 = 
-Kd0 = 
-Yxn = 
-Yxg = 
-Yxf = 
-Yeg = 
-Yef = 
+mu0 = 0.141665
+betaG0 = 1.41182
+betaF0 = 8.49482
+Kn0 = 0.226882
+Kg0 = 3.1514
+Kf0 = 2.97625
+Kig0 = 29.5276
+Kie0 = 2.99809
+Kd0 = 0.0000311736
+Yxn = 9.80576
+Yxg = 0.394345
+Yxf = 0.18622
+Yeg = 0.14133
+Yef = 0.96932
 
 State names and initial values (define all the model state names - 1 per line, OPTIONAL - define known initial values)!
 X = 0.5
